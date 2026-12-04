@@ -29,8 +29,10 @@ the answer is almost always no.
 |---|---|---|
 | 1 | Server — install, MagicDNS, HTTPS, hardening | [01-tailscale-server.md](01-tailscale-server.md) |
 | 2 | Client — macOS, iOS/Android, Windows, Linux | [02-tailscale-client.md](02-tailscale-client.md) |
+| 3 | SSH keys — key-only OpenSSH login from each client | [03-openssh-keys.md](03-openssh-keys.md) |
 
 Do the server first: the client has nothing to connect to until the server is in the tailnet.
+Step 3 does not depend on Tailscale and can be done at any point.
 
 ## Plan
 

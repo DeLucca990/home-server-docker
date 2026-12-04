@@ -132,4 +132,4 @@ While an exit node is selected, *all* of that device's traffic goes through your
 
 ---
 
-Previous: [1. Tailscale on the server](01-tailscale-server.md) · Back to [expose index](README.md)
+Previous: [1. Tailscale on the server](01-tailscale-server.md) · Next: [3. SSH keys](03-openssh-keys.md) · Back to [expose index](README.md)

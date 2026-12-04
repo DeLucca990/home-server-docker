@@ -39,7 +39,7 @@
 └── setup/
     ├── network/       # fixed LAN IP through a DHCP reservation
     ├── media/         # first-run configuration of each Web UI
-    └── expose/        # remote access through Tailscale
+    └── expose/        # remote access through Tailscale, SSH keys
 ```
 
 Persistent application data is stored under the `config/` directory.
@@ -92,7 +92,7 @@ cp .env.example .env
 | ----- | ------ |
 | [Fixed LAN IP](setup/network/README.md) | Keeping the server's address fixed with a DHCP reservation on the router — do this before setting `LAN_IP` |
 | [Media stack setup](setup/media/README.md) | First-run configuration of qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr and Jellyfin, in order |
-| [Remote access](setup/expose/README.md) | Reaching the server from outside the house through Tailscale, over HTTPS |
+| [Remote access](setup/expose/README.md) | Reaching the server from outside the house through Tailscale, over HTTPS, and key-only SSH logins |
 
 ## Media Storage
 

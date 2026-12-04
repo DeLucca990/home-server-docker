@@ -30,7 +30,7 @@ want to own the tailnet (Google, GitHub, Microsoft, email).
 | Flag | Why |
 |---|---|
 | `--hostname=home-server` | Fixes the MagicDNS name instead of inheriting whatever the OS hostname is. Lowercase, no dots. |
-| `--ssh` | Enables **Tailscale SSH**: you can `ssh ubuntu@home-server` from any tailnet device with no keys to manage, and access is controlled by tailnet policy. Drop it if you prefer plain OpenSSH. |
+| `--ssh` | Enables **Tailscale SSH**: you can `ssh ubuntu@home-server` from any tailnet device with no keys to manage, and access is controlled by tailnet policy. Drop it if you prefer plain OpenSSH — [3](03-openssh-keys.md) sets that up with keys. |
 
 For a fully unattended install, generate an auth key in the admin console
 (`Settings → Keys → Generate auth key`) and pass `--auth-key=tskey-auth-...` instead of
@@ -254,6 +254,9 @@ sudo ufw allow in on tailscale0
 sudo ufw allow 22/tcp            # keep a way in that does not depend on Tailscale
 sudo ufw enable
 ```
+
+Port 22 is OpenSSH: switch it to key-only login, and optionally to the LAN only, with
+[3. SSH keys](03-openssh-keys.md).
 
 > ⚠️ Two warnings. First, this also cuts off **LAN** access to the Web UIs — devices at home will
 > have to use Tailscale too. Second, enabling UFW over a remote session can lock you out; confirm
