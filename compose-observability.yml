@@ -12,7 +12,12 @@ services:
     image: portainer/portainer-ce:latest
     container_name: portainer
     ports:
-      - 9443:9443
+      - host_ip: *loopback-address
+        published: "9443"
+        target: 9443
+      - host_ip: *lan-address
+        published: "9443"
+        target: 9443
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data

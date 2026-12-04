@@ -63,10 +63,8 @@ ping home-server          # MagicDNS resolving the short name
 tailscale netcheck        # NAT/DERP diagnostics if something is off
 ```
 
-Then open `https://home-server:9443` in a browser — Portainer listens on the tailnet directly, so
-it answers as soon as the connection works (accept its self-signed certificate). The other
-services answer only once the server serves them
-([1.6](01-tailscale-server.md#16-serve-the-services-over-https)).
+None of the Web UIs listens on the tailnet by itself: they answer only once the server serves
+them ([1.6](01-tailscale-server.md#16-serve-the-services-over-https)), at the full `ts.net` name.
 
 If `ping home-server` fails but pinging the `100.x.y.z` address works, MagicDNS is the problem —
 check it is enabled in the admin console and that the client is not being overridden by another
@@ -85,12 +83,11 @@ With the services served over HTTPS on the server
 | Radarr | `https://home-server.<tailnet>.ts.net:7878` |
 | Sonarr | `https://home-server.<tailnet>.ts.net:8989` |
 | Bazarr | `https://home-server.<tailnet>.ts.net:6767` |
-| Portainer | `https://home-server:9443` |
+| Portainer | `https://home-server.<tailnet>.ts.net:9443` |
 | Uptime Kuma | `https://home-server.<tailnet>.ts.net:3001` |
 
 Use the full name: the certificate is issued for `home-server.<tailnet>.ts.net`, so the short
-name gives a certificate warning. Portainer is the exception — it is not behind `serve` and
-answers on the short name with its own certificate.
+name gives a certificate warning.
 
 These work identically at home and away through the encrypted tailnet. At home, devices that do
 not run Tailscale can use the server's LAN address directly (`http://SERVER_IP:<port>`); with the

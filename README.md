@@ -138,11 +138,11 @@ See [setup/media/00-before-you-start.md](setup/media/00-before-you-start.md) for
 
 ## Host binding
 
-The Web UIs that sit behind Tailscale Serve — the whole media stack and Uptime Kuma — bind their
-published ports to both loopback and the LAN address, so local clients can connect directly while
-Tailscale Serve uses the loopback listener without conflicting with Docker. The addresses are
-defined at the top of both `compose-medias.yml` and `compose-observability.yml`, with the LAN
-address taken from `LAN_IP` in `.env`:
+The Web UIs that sit behind Tailscale Serve — the whole media stack, Portainer and Uptime Kuma —
+bind their published ports to both loopback and the LAN address, so local clients can connect
+directly while Tailscale Serve uses the loopback listener without conflicting with Docker. The
+addresses are defined at the top of both `compose-medias.yml` and `compose-observability.yml`,
+with the LAN address taken from `LAN_IP` in `.env`:
 
 ```yaml
 x-loopback-address: &loopback-address 127.0.0.1
@@ -156,11 +156,10 @@ address`. Keep the address fixed with a DHCP reservation —
 
 Services can then be reached through Tailscale Serve or directly from the LAN.
 
-Three ports are bound differently on purpose:
+Two ports are bound differently on purpose:
 
 | Port | Binding | Why |
 | ---- | ------- | --- |
-| Portainer `9443` | every interface | terminates its own TLS and is not put behind Tailscale Serve, so the tailnet reaches it directly |
 | qBittorrent `6881` | every interface | torrent port, reached by peers on the internet |
 | FlareSolverr `8191` | loopback only | no authentication; Prowlarr uses the Compose network |
 
