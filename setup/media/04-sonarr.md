@@ -60,7 +60,7 @@ Multi Episode Style: `Prefixed Range`
 Profile: clone `HD-1080p` with the same criteria as Radarr, including the same negative Custom
 Format for x265 (`x265 (HD)` at **-10000**) — same hardware reason.
 
-Download Client: qBittorrent, host `qbittorrent`, port `8080`, **Category `sonarr`**,
+Download Client: qBittorrent, host `gluetun`, port `8080`, **Category `sonarr`**,
 `Remove Completed` ✅.
 
 Indexers: empty — they come from [Prowlarr](05-prowlarr-apps.md).

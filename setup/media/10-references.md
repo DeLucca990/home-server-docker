@@ -9,6 +9,13 @@
 - [Docker Guide](https://wiki.servarr.com/docker-guide)
 - [Prowlarr Settings — Indexer Proxies](https://wiki.servarr.com/prowlarr/settings#indexer-proxies)
 
+## Gluetun
+
+- [Gluetun on GitHub](https://github.com/qdm12/gluetun)
+- [ProtonVPN provider setup](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/protonvpn.md)
+- [VPN port forwarding](https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/vpn-port-forwarding.md) — includes the qBittorrent up/down commands used in `compose-medias.yml`
+- [Connect a container to gluetun](https://github.com/qdm12/gluetun-wiki/blob/main/setup/connect-a-container-to-gluetun.md)
+
 ## FlareSolverr
 
 - [FlareSolverr on GitHub](https://github.com/FlareSolverr/FlareSolverr)

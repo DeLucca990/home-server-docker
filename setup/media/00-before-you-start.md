@@ -38,6 +38,7 @@ The layout expected by this guide:
 | bazarr | `/home/ubuntu/media/library` | `/media/library` |
 | prowlarr | — | — (never touches files) |
 | flaresolverr | — | — (never touches files) |
+| gluetun | — | — (VPN only, never touches files) |
 
 Two properties make this work:
 
@@ -70,7 +71,7 @@ address points at the container itself, not at the Docker host.
 
 | Service | Internal hostname | Port |
 |---|---|---|
-| qBittorrent | `qbittorrent` | 8080 |
+| qBittorrent *(shares gluetun's network — [VPN](../vpn/README.md))* | `gluetun` | 8080 |
 | Prowlarr | `prowlarr` | 9696 |
 | Radarr | `radarr` | 7878 |
 | Sonarr | `sonarr` | 8989 |

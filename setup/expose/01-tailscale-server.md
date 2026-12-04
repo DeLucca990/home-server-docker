@@ -83,7 +83,7 @@ The other way in is the subnet router from
 [1.7](#17-optional--subnet-router-for-the-whole-lan): with it, tailnet devices reach the server's
 LAN address, so the LAN URLs (`http://SERVER_IP:<port>`) work from anywhere too.
 
-> The container-to-container hostnames from the setup guide (`radarr`, `qbittorrent`, …) are
+> The container-to-container hostnames from the setup guide (`radarr`, `gluetun`, …) are
 > unrelated to this and keep working exactly as before — they are internal to the Compose
 > network. Tailscale only changes how *you* reach the host.
 
@@ -293,7 +293,7 @@ What ends up reachable:
 | Tailscale SSH, `serve`, subnet routes | the tailnet | only what the ACL grants each user | the [tailnet ACL](#restrict-who-reaches-what-acls), then `allow in on tailscale0` |
 | Web UIs (`8096`, `8080`, `9696`, `7878`, `8989`, `6767`, `3001`, `9443`) | the LAN, or the tailnet through the subnet router ([1.7](#17-optional--subnet-router-for-the-whole-lan)) | allowed | Docker, bound to `LAN_IP` |
 | Web UIs | anywhere else | not reachable | Docker, bound to loopback + `LAN_IP` only |
-| qBittorrent `6881` | the internet, if the router forwards it | allowed | Docker, every interface |
+| qBittorrent peers | the internet | only through the VPN tunnel | gluetun ([VPN for qBittorrent](../vpn/README.md)) |
 | Anything else listening on the host, IPv4 or IPv6 | anywhere | blocked | UFW default deny |
 
 **The tailnet is filtered by the ACL, not by UFW.** `tailscaled` drops whatever the policy does

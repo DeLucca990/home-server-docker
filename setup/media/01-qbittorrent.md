@@ -20,7 +20,9 @@ on every container start — so change it right away.
 `Tools → Options → Web UI`:
 
 - **Authentication → Username / Password**: set your own credentials
-- **Bypass authentication for clients on localhost**: leave unchecked
+- **Bypass authentication for clients on localhost**: ✅ — gluetun uses it to set the forwarded
+  port; see [VPN, step 6](../vpn/README.md#6-let-gluetun-set-the-qbittorrent-port) for why this
+  is safe and the restart that follows
 
 ## 1.2 Downloads
 
@@ -94,17 +96,14 @@ on its own, the `*arr` app loses track of it.
 
 ## 1.6 Incoming connections port
 
-`compose-medias.yml` already publishes `6881` (TCP and UDP) and sets `TORRENTING_PORT=6881`.
-Confirm the Web UI agrees: `Options → Connection → Port used for incoming connections` = `6881`.
+Set by gluetun, not by hand. ProtonVPN forwards a random port through the VPN tunnel, and gluetun
+writes it into `Options → Connection → Port used for incoming connections` every time it changes,
+along with `Options → Advanced → Network interface` = `tun0`. Do not edit either one.
 
-Unlike the Web UI ports, `6881` is published on every interface instead of loopback + LAN: it is
-meant to be reached by peers on the internet, it is never put behind `tailscale serve`, and it keeps
-working if the server's LAN IP changes.
-
-Without an open listening port you only make outbound connections, which hurts speed
-considerably. Publishing it on the host is only half of it: peers outside your network get in only
-if the router forwards `6881` (TCP and UDP) to the server's LAN IP — keep that address fixed with
-a [DHCP reservation](../network/README.md), or the forward breaks when it changes.
+No router port forward is involved: peers reach qBittorrent through the VPN. Without a forwarded
+port you would only make outbound connections, which hurts speed considerably — if the connection
+status at the bottom of the Web UI shows "firewalled", follow
+[VPN, step 7](../vpn/README.md#7-verify).
 
 ---
 

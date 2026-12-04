@@ -8,6 +8,7 @@
 | ------------------------------------------- | ----------------------------------- | -----: |
 | [Jellyfin](https://jellyfin.org/)           | Media streaming and management      | `8096` |
 | [qBittorrent](https://www.qbittorrent.org/) | Torrent client                      | `8080` |
+| [Gluetun](https://github.com/qdm12/gluetun) | VPN tunnel for qBittorrent (ProtonVPN) | (publishes qBittorrent's `8080`) |
 | [Prowlarr](https://prowlarr.com/)           | Indexer manager                     | `9696` |
 | [Radarr](https://radarr.video/)             | Movie management and automation     | `7878` |
 | [Sonarr](https://sonarr.tv/)                | TV series management and automation | `8989` |
@@ -26,10 +27,12 @@
 ```text
 .
 ├── .env.example
+├── .gitignore
 ├── compose-medias.yml
 ├── compose-observability.yml
 ├── config/
 │   ├── jellyfin/
+│   ├── gluetun/
 │   ├── qbittorrent/
 │   ├── prowlarr/
 │   ├── radarr/
@@ -38,6 +41,7 @@
 │   └── uptime-kuma/
 └── setup/
     ├── network/       # fixed LAN IP through a DHCP reservation
+    ├── vpn/           # ProtonVPN key for gluetun, which carries qBittorrent's traffic
     ├── media/         # first-run configuration of each Web UI
     └── expose/        # remote access through Tailscale, SSH keys
 ```
@@ -67,19 +71,21 @@ chmod -R 775 /home/ubuntu/media
 
 ## Environment Variables
 
-The Compose files read these variables from `.env`. Only `LAN_IP` is required; the others have
-defaults that match the paths used throughout this README:
+The Compose files read these variables from `.env`. `LAN_IP` and `WIREGUARD_PRIVATE_KEY` are
+required; the others have defaults that match the paths used throughout this README:
 
 | Variable | Default | Used for |
 | -------- | ------- | -------- |
 | `LAN_IP` | — (required, both stacks) | the server's LAN address the Web UIs are published on — see [Host binding](#host-binding) |
+| `WIREGUARD_PRIVATE_KEY` | — (required, media stack) | ProtonVPN key for gluetun — see [VPN for qBittorrent](setup/vpn/README.md) |
 | `PUID` / `PGID` | `1000` | user and group the LinuxServer containers run as |
 | `TZ` | `America/Sao_Paulo` | container time zone |
 | `MEDIA_ROOT` | `/home/ubuntu/media` | host path of the media tree |
 
 Before the first start, copy `.env.example` to `.env` next to the Compose files and set
 `LAN_IP`; Compose loads `.env` automatically and refuses to start either stack while `LAN_IP` is
-empty. If you change `PUID`, `PGID` or `MEDIA_ROOT`, adjust the `mkdir` and `chown` commands above
+empty, and the media stack while `WIREGUARD_PRIVATE_KEY` is. `.env` holds that key and is listed in
+`.gitignore` — never commit it. If you change `PUID`, `PGID` or `MEDIA_ROOT`, adjust the `mkdir` and `chown` commands above
 to match.
 
 ```bash
@@ -91,6 +97,7 @@ cp .env.example .env
 | Guide | Covers |
 | ----- | ------ |
 | [Fixed LAN IP](setup/network/README.md) | Keeping the server's address fixed with a DHCP reservation on the router — do this before setting `LAN_IP` |
+| [VPN for qBittorrent](setup/vpn/README.md) | ProtonVPN key for gluetun, which carries all of qBittorrent's traffic — the media stack does not start without it |
 | [Media stack setup](setup/media/README.md) | First-run configuration of qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr and Jellyfin, in order |
 | [Remote access](setup/expose/README.md) | Reaching the server from outside the house through Tailscale, over HTTPS, and key-only SSH logins |
 
@@ -156,11 +163,14 @@ address`. Keep the address fixed with a DHCP reservation —
 
 Services can then be reached through Tailscale Serve or directly from the LAN.
 
-Two ports are bound differently on purpose:
+qBittorrent's `8080` follows the same pattern, but is published on the `gluetun` service, whose
+network qBittorrent shares. Its torrent port is not published at all: peers reach it through the
+VPN ([VPN for qBittorrent](setup/vpn/README.md)).
+
+One port is bound differently on purpose:
 
 | Port | Binding | Why |
 | ---- | ------- | --- |
-| qBittorrent `6881` | every interface | torrent port, reached by peers on the internet |
 | FlareSolverr `8191` | loopback only | no authentication; Prowlarr uses the Compose network |
 
 ## Network

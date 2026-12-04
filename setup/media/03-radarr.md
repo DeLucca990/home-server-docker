@@ -85,7 +85,7 @@ plays with a green tint). Useful tool for keeping this version-controlled:
 | Field | Value |
 |---|---|
 | Name | qBittorrent |
-| Host | `qbittorrent` |
+| Host | `gluetun` — qBittorrent shares gluetun's network ([VPN](../vpn/README.md)) |
 | Port | `8080` |
 | Use SSL | ❌ |
 | Username / Password | the ones you set |

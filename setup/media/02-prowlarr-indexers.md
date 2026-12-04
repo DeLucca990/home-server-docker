@@ -187,7 +187,7 @@ Only needed if you plan to search from Prowlarr's own UI. Download clients confi
 are used exclusively for in-app searches there and are never synced to the apps — searches
 initiated from Radarr/Sonarr use the clients configured in those apps.
 
-If you want it: `Settings → Download Clients → + → qBittorrent` → Host `qbittorrent`,
+If you want it: `Settings → Download Clients → + → qBittorrent` → Host `gluetun`,
 Port `8080`, your credentials.
 
 ---

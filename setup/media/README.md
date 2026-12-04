@@ -43,7 +43,7 @@ never `localhost` or `127.0.0.1`.
 
 | Service | Internal hostname | Port |
 |---|---|---|
-| qBittorrent | `qbittorrent` | 8080 |
+| qBittorrent *(shares gluetun's network — [VPN](../vpn/README.md))* | `gluetun` | 8080 |
 | Prowlarr | `prowlarr` | 9696 |
 | Radarr | `radarr` | 7878 |
 | Sonarr | `sonarr` | 8989 |

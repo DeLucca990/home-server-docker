@@ -10,9 +10,7 @@ Error response from daemon: ... listen tcp4 192.168.1.50:8096: bind: cannot assi
 ```
 
 A DHCP reservation prevents that: the router always hands the server the same address, and
-nothing has to change on the server itself. The same fixed address is also what the router's
-port forward for qBittorrent ([1.6](../media/01-qbittorrent.md#16-incoming-connections-port))
-points at.
+nothing has to change on the server itself.
 
 ---
 
