@@ -290,11 +290,18 @@ What ends up reachable:
 |---|---|---|---|
 | SSH `22` | the LAN | allowed | the UFW rule |
 | SSH `22` | anywhere else | blocked | UFW default deny |
-| Tailscale SSH, `serve`, subnet routes | the tailnet | allowed | `allow in on tailscale0` |
+| Tailscale SSH, `serve`, subnet routes | the tailnet | only what the ACL grants each user | the [tailnet ACL](#restrict-who-reaches-what-acls), then `allow in on tailscale0` |
 | Web UIs (`8096`, `8080`, `9696`, `7878`, `8989`, `6767`, `3001`, `9443`) | the LAN, or the tailnet through the subnet router ([1.7](#17-optional--subnet-router-for-the-whole-lan)) | allowed | Docker, bound to `LAN_IP` |
 | Web UIs | anywhere else | not reachable | Docker, bound to loopback + `LAN_IP` only |
 | qBittorrent `6881` | the internet, if the router forwards it | allowed | Docker, every interface |
 | Anything else listening on the host, IPv4 or IPv6 | anywhere | blocked | UFW default deny |
+
+**The tailnet is filtered by the ACL, not by UFW.** `tailscaled` drops whatever the policy does
+not grant before the packet reaches the kernel, so `allow in on tailscale0` only admits traffic
+the ACL already allowed. With the example policy above, a non-admin reaches Jellyfin on `8096`
+and nothing else — no SSH, no other Web UI. The subnet route
+([1.7](#17-optional--subnet-router-for-the-whole-lan)) goes through the same filter: the LAN
+addresses behind it are reachable only by whoever the ACL grants them to.
 
 **Why there are no rules for the container ports.** Docker publishes ports by writing its own
 iptables rules, and traffic to a published port is handed to the container before UFW's rules
