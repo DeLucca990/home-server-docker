@@ -6,10 +6,10 @@ Key-based login from each client device to the server, with password login turne
 
 Tailscale SSH ([1.2](01-tailscale-server.md#12-join-the-tailnet)) covers logins over the tailnet
 with no keys at all. OpenSSH is the other way in: it is what answers on the server's LAN address,
-and what you fall back on when Tailscale is down or misconfigured — the UFW rule in
-[1.10](01-tailscale-server.md#110-hardening) keeps port 22 open for exactly that. Out of the box it
-accepts passwords, so anything on the home network can try to guess one. This guide gives each
-client device its own key and then turns passwords off.
+and what you fall back on when Tailscale is down or misconfigured — the firewall in
+[1.10](01-tailscale-server.md#110-hardening) keeps port 22 open to the LAN for exactly that. Out
+of the box it accepts passwords, so anything on the home network can try to guess one. This guide
+gives each client device its own key and then turns passwords off.
 
 ## 3.1 Which SSH answers where
 
@@ -105,7 +105,7 @@ ssh -o PreferredAuthentications=publickey ubuntu@SERVER_IP
 ```
 
 It must ask for the **key passphrase** (not the server password) and log in. If it answers
-`Permission denied (publickey)`, fix that with [3.9](#39-common-problems) before going any further.
+`Permission denied (publickey)`, fix that with [3.8](#38-common-problems) before going any further.
 
 ## 3.5 Client shortcut
 
@@ -221,22 +221,7 @@ Then delete the line of the lost or retired device:
 nano ~/.ssh/authorized_keys
 ```
 
-## 3.8 Optional — port 22 only from the LAN
-
-The UFW rule in [1.10](01-tailscale-server.md#110-hardening) (`sudo ufw allow 22/tcp`) accepts SSH
-from anywhere that can reach the server. Narrow it to the home subnet (adjust to yours — check with
-`ip route`), adding the new rule before removing the old one:
-
-```bash
-sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
-sudo ufw delete allow 22/tcp
-sudo ufw status
-```
-
-Tailscale SSH keeps working: it arrives on `tailscale0`, which `allow in on tailscale0` already
-covers.
-
-## 3.9 Common problems
+## 3.8 Common problems
 
 | Symptom | Likely cause | Fix |
 |---|---|---|

@@ -247,28 +247,73 @@ Apply the tag to the node with `sudo tailscale up --advertise-tags=tag:media ...
 flags you already use). Tagged devices are owned by the tailnet rather than by a user, and their
 keys do not expire — which also covers [1.3](#13-stop-the-node-key-from-expiring).
 
-### Close the ports to everything else (optional)
+### Firewall the host (optional)
 
-With Tailscale working, the services no longer need to listen to the wider network. UFW can
-allow the tailnet interface and nothing else:
+UFW with everything incoming denied, except SSH from the LAN and the tailnet. The Web UIs keep
+working from the LAN — smart TV, browsers at home — because their ports are not UFW's business
+(see below).
+
+Find the LAN subnet, using the interface from `ip route get 1.1.1.1`
+([fixed LAN IP, step 1](../network/README.md#1-collect-the-servers-network-details)):
 
 ```bash
-sudo ufw allow in on tailscale0
-sudo ufw allow 22/tcp            # keep a way in that does not depend on Tailscale
-sudo ufw enable
+ip -4 route show dev enp3s0 scope link
 ```
 
-Port 22 is OpenSSH: switch it to key-only login, and optionally to the LAN only, with
-[3. SSH keys](03-openssh-keys.md).
+```text
+192.168.1.0/24 proto kernel scope link src 192.168.1.50
+```
 
-> ⚠️ Two warnings. First, this also cuts off **LAN** access to the Web UIs — devices at home will
-> have to use Tailscale too. Second, enabling UFW over a remote session can lock you out; confirm
-> `tailscale status` is healthy and that you have console or LAN access before running
-> `ufw enable`.
->
-> Note that Docker publishes ports by writing its own iptables rules, which UFW does not manage.
-> Verify from outside the tailnet that a port is genuinely closed rather than assuming it.
->
+Then, with that subnet:
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp comment 'SSH from the LAN'
+sudo ufw allow in on tailscale0 comment 'tailnet'
+sudo ufw enable
+sudo ufw status verbose
+```
+
+If an earlier version of this guide left `22/tcp` open to everyone, remove that rule:
+`sudo ufw delete allow 22/tcp`.
+
+> ⚠️ Run it from the LAN or with a keyboard and monitor on the server, and with
+> `tailscale status` healthy. The session you run it from survives `ufw enable` — UFW keeps
+> established connections — so test SSH from a **new** terminal before closing it.
+
+Port 22 is OpenSSH: [3. SSH keys](03-openssh-keys.md) switches it to key-only login.
+
+What ends up reachable:
+
+| Traffic | From | Result | Decided by |
+|---|---|---|---|
+| SSH `22` | the LAN | allowed | the UFW rule |
+| SSH `22` | anywhere else | blocked | UFW default deny |
+| Tailscale SSH, `serve`, subnet routes | the tailnet | allowed | `allow in on tailscale0` |
+| Web UIs (`8096`, `8080`, `9696`, `7878`, `8989`, `6767`, `3001`, `9443`) | the LAN, or the tailnet through the subnet router ([1.7](#17-optional--subnet-router-for-the-whole-lan)) | allowed | Docker, bound to `LAN_IP` |
+| Web UIs | anywhere else | not reachable | Docker, bound to loopback + `LAN_IP` only |
+| qBittorrent `6881` | the internet, if the router forwards it | allowed | Docker, every interface |
+| Anything else listening on the host, IPv4 or IPv6 | anywhere | blocked | UFW default deny |
+
+**Why there are no rules for the container ports.** Docker publishes ports by writing its own
+iptables rules, and traffic to a published port is handed to the container before UFW's rules
+are consulted. `ufw allow 8096` would change nothing, and `default deny` does not close them
+either. What keeps the Web UIs on the LAN is the `host_ip` binding in the Compose files
+([Host binding](../../README.md#host-binding)) — so a new service must follow the same loopback +
+`LAN_IP` pattern. A bare `- 1234:1234` publishes on every interface, whatever UFW says.
+
+Check from a LAN device:
+
+```bash
+ssh ubuntu@SERVER_IP               # logs in
+curl -I http://SERVER_IP:8096      # Jellyfin answers
+```
+
+If SSH from the LAN times out after `ufw enable`, either the client's address is outside the
+allowed subnet (some routers use `192.168.0.0/24` or a wider mask — check `ip route` again), or
+the client is connecting over IPv6, for example through a `.local` name; use the IPv4
+`SERVER_IP`. To undo everything: `sudo ufw disable`.
 
 ---
 
