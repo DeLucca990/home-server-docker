@@ -85,6 +85,7 @@ With the services served over HTTPS on the server
 | Bazarr | `https://home-server.<tailnet>.ts.net:6767` |
 | Portainer | `https://home-server.<tailnet>.ts.net:9443` |
 | Uptime Kuma | `https://home-server.<tailnet>.ts.net:3001` |
+| Beszel | `https://home-server.<tailnet>.ts.net:8090` |
 
 Use the full name: the certificate is issued for `home-server.<tailnet>.ts.net`, so the short
 name gives a certificate warning.

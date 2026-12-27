@@ -36,5 +36,46 @@ services:
         published: "3001"
         target: 3001
 
+  beszel:
+    <<: *common
+    image: henrygd/beszel:latest
+    container_name: beszel
+    environment:
+      APP_URL: http://${LAN_IP}:8090
+    volumes:
+      - ./config/beszel:/beszel_data
+      - ./config/beszel-socket:/beszel_socket
+    ports:
+      - host_ip: *loopback-address
+        published: "8090"
+        target: 8090
+      - host_ip: *lan-address
+        published: "8090"
+        target: 8090
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 120s
+      timeout: 5s
+      start_period: 10s
+
+  beszel-agent:
+    <<: *common
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    network_mode: host
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: http://127.0.0.1:8090
+      KEY: ${BESZEL_KEY:-}
+      TOKEN: ${BESZEL_TOKEN:-}
+    volumes:
+      - ./config/beszel-agent:/var/lib/beszel-agent
+      - ./config/beszel-socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${MEDIA_ROOT:-/home/ubuntu/media}/.beszel:/extra-filesystems/media:ro
+    healthcheck:
+      test: ["CMD", "/agent", "health"]
+      interval: 120s
+
 volumes:
   portainer_data:

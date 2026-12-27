@@ -10,8 +10,8 @@ Tailscale builds a private WireGuard mesh between your devices. Every device tha
 tailnet gets a stable `100.x.y.z` address and a DNS name, and traffic between them is encrypted
 end-to-end and punches through NAT on its own. The router keeps every port closed.
 
-For this stack that means Jellyfin, Radarr, Sonarr, Prowlarr, Bazarr, qBittorrent, Portainer and
-Uptime Kuma become reachable from a laptop or phone anywhere, with **no port forwarding, no
+For this stack that means Jellyfin, Radarr, Sonarr, Prowlarr, Bazarr, qBittorrent, Portainer,
+Uptime Kuma and Beszel become reachable from a laptop or phone anywhere, with **no port forwarding, no
 dynamic DNS and no reverse proxy**.
 
 ## What this is not

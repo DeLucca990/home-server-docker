@@ -1,7 +1,7 @@
 # 1. Tailscale on the Server
 
-Ubuntu Server, alongside the running Docker stacks. The media stack, Portainer and Uptime Kuma
-bind their published ports to loopback so they can coexist with Tailscale Serve.
+Ubuntu Server, alongside the running Docker stacks. The media stack, Portainer, Uptime Kuma
+and Beszel bind their published ports to loopback so they can coexist with Tailscale Serve.
 
 ---
 
@@ -68,14 +68,14 @@ Find your tailnet name at the top of the DNS page in the admin console — it lo
 ## 1.5 Reaching the Docker services
 
 Docker does not listen on the Tailscale address for any of the Web UIs: the media services,
-Portainer and Uptime Kuma are bound to loopback and the LAN address only (see
+Portainer, Uptime Kuma and Beszel are bound to loopback and the LAN address only (see
 [Host binding](../../README.md#host-binding)). Joining the tailnet is not enough on its own —
 something on the server has to accept the connection on the tailnet side and hand it to the
 loopback listener. That is `tailscale serve`, set up in [1.6](#16-serve-the-services-over-https).
 
 | Service | Listens on the tailnet | Over Tailscale |
 |---|---|---|
-| Jellyfin, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Portainer, Uptime Kuma | no — loopback + LAN only | through `tailscale serve` ([1.6](#16-serve-the-services-over-https)) |
+| Jellyfin, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Portainer, Uptime Kuma, Beszel | no — loopback + LAN only | through `tailscale serve` ([1.6](#16-serve-the-services-over-https)) |
 
 Until a port is served, `http://home-server:<port>` gets no answer.
 
@@ -110,6 +110,7 @@ sudo tailscale serve --bg --https=7878 http://127.0.0.1:7878   # Radarr
 sudo tailscale serve --bg --https=8989 http://127.0.0.1:8989   # Sonarr
 sudo tailscale serve --bg --https=6767 http://127.0.0.1:6767   # Bazarr
 sudo tailscale serve --bg --https=3001 http://127.0.0.1:3001   # Uptime Kuma
+sudo tailscale serve --bg --https=8090 http://127.0.0.1:8090   # Beszel
 sudo tailscale serve --bg --https=9443 https+insecure://127.0.0.1:9443   # Portainer
 ```
 
@@ -124,6 +125,7 @@ Result — each service keeps its port number, over TLS:
 | Sonarr | `https://home-server.<tailnet-name>.ts.net:8989` |
 | Bazarr | `https://home-server.<tailnet-name>.ts.net:6767` |
 | Uptime Kuma | `https://home-server.<tailnet-name>.ts.net:3001` |
+| Beszel | `https://home-server.<tailnet-name>.ts.net:8090` |
 | Portainer | `https://home-server.<tailnet-name>.ts.net:9443` |
 
 Portainer is the one backend that already speaks HTTPS, with a self-signed certificate — hence
@@ -291,7 +293,7 @@ What ends up reachable:
 | SSH `22` | the LAN | allowed | the UFW rule |
 | SSH `22` | anywhere else | blocked | UFW default deny |
 | Tailscale SSH, `serve`, subnet routes | the tailnet | only what the ACL grants each user | the [tailnet ACL](#restrict-who-reaches-what-acls), then `allow in on tailscale0` |
-| Web UIs (`8096`, `8080`, `9696`, `7878`, `8989`, `6767`, `3001`, `9443`) | the LAN, or the tailnet through the subnet router ([1.7](#17-optional--subnet-router-for-the-whole-lan)) | allowed | Docker, bound to `LAN_IP` |
+| Web UIs (`8096`, `8080`, `9696`, `7878`, `8989`, `6767`, `3001`, `8090`, `9443`) | the LAN, or the tailnet through the subnet router ([1.7](#17-optional--subnet-router-for-the-whole-lan)) | allowed | Docker, bound to `LAN_IP` |
 | Web UIs | anywhere else | not reachable | Docker, bound to loopback + `LAN_IP` only |
 | qBittorrent peers | the internet | only through the VPN tunnel | gluetun ([VPN for qBittorrent](../vpn/README.md)) |
 | Anything else listening on the host, IPv4 or IPv6 | anywhere | blocked | UFW default deny |
