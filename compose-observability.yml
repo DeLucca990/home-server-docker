@@ -60,8 +60,14 @@ services:
 
   beszel-agent:
     <<: *common
-    image: henrygd/beszel-agent:latest
+    image: henrygd/beszel-agent:alpine
     container_name: beszel-agent
+    cap_add:
+      - SYS_RAWIO # SATA drives
+      - SYS_ADMIN # NVMe drives
+    devices:
+      - ${BESZEL_SYSTEM_DISK:-/dev/sda}:${BESZEL_SYSTEM_DISK:-/dev/sda}
+      - ${BESZEL_MEDIA_DISK:-/dev/sdb}:${BESZEL_MEDIA_DISK:-/dev/sdb}
     network_mode: host
     environment:
       LISTEN: /beszel_socket/beszel.sock
